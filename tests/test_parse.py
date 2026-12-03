@@ -231,3 +231,28 @@ def test_a_card_that_gives_no_load_clock_or_power_is_flagged_as_no_reading():
     (gpu,) = probe._build_gpus(GPU_OUT_NO_READING)
     assert gpu["fault"] == "no reading from driver"
     assert gpu["gpu_utilization_pct"] is None
+
+
+# Board columns appended to the query: PCI slot, subsystem id, uuid, VBIOS, driver
+GPU_OUT_BOARD = ("0, NVIDIA GeForce RTX 5090, 32607, 31494, 1000, 0, 47, 225, 405, 0, 73.35, 600.00, 5, 16, "
+                 "00000000:01:00.0, 0x89E31043, GPU-3a906154, 98.02.2E.40.E1, 620.70.06\n")
+
+
+def test_board_columns_are_parsed():
+    g = probe._build_gpus(GPU_OUT_BOARD)[0]
+    assert g["pci_bus_id"] == "00000000:01:00.0"
+    assert g["board_subsystem"] == "0x89E31043" and g["board"] == "ASUS ROG Astral OC"
+    assert (g["uuid"], g["vbios"], g["driver"]) == ("GPU-3a906154", "98.02.2E.40.E1", "620.70.06")
+
+
+def test_old_and_na_board_columns_leave_the_fields_empty():
+    for out in (GPU_OUT, GPU_OUT_OLD, GPU_OUT_WSL):
+        g = probe._build_gpus(out)[0]
+        assert g["board"] is None and g["uuid"] is None and g["pci_bus_id"] is None
+    na = GPU_OUT_BOARD.replace("0x89E31043", "[N/A]")
+    assert probe._build_gpus(na)[0]["board"] is None
+
+
+def test_the_query_asks_for_the_board_columns():
+    for field in ("pci.bus_id", "pci.sub_device_id", "uuid", "vbios_version", "driver_version"):
+        assert field in probe._GPU_FIELDS

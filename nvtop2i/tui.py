@@ -191,6 +191,8 @@ def _gpu_full(alias, gpu, history, width, chart_h=0, interval=2, show_temp=False
              ("RX: " + _fmt_rate(gpu.get("pcie_rx_mbs")) + "  ", "white"),
              ("TX: " + _fmt_rate(gpu.get("pcie_tx_mbs")), "white")]
     left = [(f" Device {idx} ", "bold"), (f"[{gpu['name']}]", "cyan")]
+    if gpu.get("board"):
+        left.append((" " + gpu["board"], "white"))
     line1 = _left_right(left, right, width - 1)
 
     def mhz(v):

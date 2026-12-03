@@ -304,7 +304,7 @@ def test_outage_is_logged_published_with_retry_info_and_recovery_is_logged(fake_
     text = caplog.text
     assert "alpha: connection lost: " in text and "retrying in" in text
     assert "alpha: reconnected after" in text
-    assert "localhost" not in text                       # the local row never logs outages
+    assert "localhost: connection" not in text and "localhost: attempt" not in text   # the local row never logs outages
 
 
 def test_hung_gpu_query_reports_nvidia_smi_and_keeps_the_connection(fake_server):
@@ -404,3 +404,28 @@ def test_gpu_fault_is_logged_when_it_starts_and_when_it_clears(fake_server, capl
     text = caplog.text
     assert text.count("alpha: GPU 0 fault: GPU requires reset") == 1   # once, not per poll
     assert "alpha: GPU 0 recovered" in text
+
+
+def test_gpu_is_logged_and_inventoried_the_first_time_it_is_seen(fake_server, caplog):
+    import json
+    from nvtop2i import inventory
+
+    def with_board(n):
+        r = ok_result("alpha")
+        r["gpus"][0].update({"board": "ASUS ROG Astral OC", "uuid": "GPU-aaa",
+                             "pci_bus_id": "00000000:01:00.0", "vbios": "v", "driver": "d"})
+        return r
+    fake_server["behaviour"]["alpha"] = with_board
+
+    m = mon.Monitor(interval=lambda: 0.02)
+    with caplog.at_level("INFO", logger="nvtop2i"):
+        m.start()
+        try:
+            assert wait_for(lambda: fake_server["polls"].get("alpha", 0) >= 6)
+        finally:
+            m.stop()
+
+    assert caplog.text.count("alpha: GPU 0 recognized") == 1   # once, not per poll
+    assert "ASUS ROG Astral OC" in caplog.text
+    with open(inventory.inventory_path()) as f:
+        assert "alpha/GPU-aaa" in json.load(f)

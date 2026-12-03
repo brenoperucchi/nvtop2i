@@ -9,6 +9,7 @@ import logging
 import threading
 import time
 
+from . import inventory
 from . import probe as srv
 
 log = logging.getLogger("nvtop2i")
@@ -39,6 +40,7 @@ class _HostWorker(threading.Thread):
         self.outage_attempts = 0
         self.prev_cpu = None   # (busy, total) jiffies of the previous poll
         self.faults = {}       # GPU index -> fault text while the driver reports one
+        self.seen_gpus = set()  # GPU indexes already logged and inventoried in this run
 
     def _close(self):
         for c in (self.client, self.jump_client):
@@ -109,6 +111,23 @@ class _HostWorker(threading.Thread):
         if result["status"] != "error":     # a lost connection says nothing about the card
             self.faults = now
 
+    def _note_gpus(self, result):
+        """Log and inventory each card the first time this run sees it."""
+        if result["status"] == "error":
+            return
+        alias = self.host_info["alias"]
+        new = [g for g in result.get("gpus", []) if g["index"] not in self.seen_gpus]
+        if not new:
+            return
+        self.seen_gpus.update(g["index"] for g in new)
+        for g in new:
+            log.info("%s: GPU %d recognized: %s%s%s", alias, g["index"], g.get("name", "?"),
+                     f" ({g['board']})" if g.get("board") else "",
+                     f" at {g['pci_bus_id']}" if g.get("pci_bus_id") else "")
+        for host, idx, what in inventory.record(alias, new):
+            if what == "changed":
+                log.info("%s: GPU %d inventory entry changed", host, idx)
+
     def _log_transition(self, result, wait):
         alias = self.host_info["alias"]
         if self.host_info.get("is_local"):
@@ -141,6 +160,7 @@ class _HostWorker(threading.Thread):
                 result["retry_in"] = wait
             self._log_transition(result, wait)
             self._log_gpu_faults(result)
+            self._note_gpus(result)
             mon.publish(self.host_info["alias"], result)
             if result["status"] == "no_gpu":
                 wait = max(wait, NO_GPU_DELAY)

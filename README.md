@@ -131,6 +131,7 @@ Every action has a letter, because desktops often keep the function keys for the
 | `v`, `Tab` or `F9` | switch between the charts (default) and the process table |
 | `h` or `F2` | fold or unfold the selected host |
 | `t` | show or hide the temperature line in the charts |
+| `a` | switch the temperature axis between fixed (30 to 90 °C) and auto (fitted to the last minute) |
 | `c` or `F8` | compact view, one line per GPU |
 | `i` or `F6` | next refresh interval: 1, 2, 5, 10 or 30 seconds |
 | `s` or `F3` | cycle the process sort: memory, GPU %, PID, user, host (process view) |
@@ -168,3 +169,5 @@ nvtop2i started from [gnvitop](https://github.com/Linwei94/gnvitop) by Linwei94 
 The layout follows nvtop's look. No code was taken from nvtop, which is GPL-3.0.
 
 MIT, see [LICENSE](LICENSE).
+- Next to each NVIDIA card's name the block shows who made the board, read from the PCI subsystem id, for example `ASUS ROG Astral OC` or `Gigabyte 4081`. A model name is shown only for ids confirmed to belong to it, and any other id of a known maker shows as the maker plus the id (`ASUS 89ee`), so two different boards never look the same.
+- The first time a run sees a card, the log gets a line with its name, board and PCI slot, and the card is added to `~/.local/state/nvtop2i/gpu-inventory.json` (set `NVTOP2I_INVENTORY` to move it). Each entry has the host, name, board, slot, UUID, VBIOS, driver and VRAM, when the card was first and last seen, and a list of what changed, such as a new driver or another slot. The file is readable only by you.

@@ -10,6 +10,8 @@ import sys
 
 import paramiko
 
+from . import boards
+
 SSH_CONFIG_PATH = os.path.expanduser("~/.ssh/config")
 HOSTS_LOADER = None   # when set, called instead of reading SSH_CONFIG_PATH
 SSH_TIMEOUT = 45
@@ -23,7 +25,8 @@ class CommandTimeout(Exception):
 _GPU_FIELDS = (
     "index,name,memory.total,memory.used,memory.free,"
     "utilization.gpu,temperature.gpu,clocks.gr,clocks.mem,fan.speed,"
-    "power.draw,power.limit,pcie.link.gen.current,pcie.link.width.current"
+    "power.draw,power.limit,pcie.link.gen.current,pcie.link.width.current,"
+    "pci.bus_id,pci.sub_device_id,uuid,vbios_version,driver_version"
 )
 _GPU_QUERY = (
     f"nvidia-smi --query-gpu={_GPU_FIELDS} --format=csv,noheader,nounits 2>/dev/null"
@@ -322,6 +325,12 @@ def _fault_text(parts):
     return None
 
 
+def _text(value):
+    """A nvidia-smi text column, or None when it is empty, [N/A] or [Not Supported]."""
+    value = (value or "").strip()
+    return None if not value or value.startswith("[") else value
+
+
 def _build_gpus(gpu_part):
     """Parse GPU stats section into a list of GPU dicts."""
     gpus = []
@@ -336,7 +345,7 @@ def _build_gpus(gpu_part):
             mem_used = _num(parts[3]) or 0.0
             mem_free = _num(parts[4]) or 0.0
             utilization = _num(parts[5])
-            extra = parts[7:] + [""] * (7 - len(parts[7:]))
+            extra = parts[7:] + [""] * (12 - len(parts[7:]))
             fault = _fault_text(parts[2:])
             if fault is None and utilization is None and _num(extra[0]) is None \
                     and _num(extra[3]) is None:
@@ -347,6 +356,7 @@ def _build_gpus(gpu_part):
                 utilization = 0.0   # a lone [N/A] (WSL): keep the bar at zero
             pcie_gen = _num(extra[5])
             pcie_width = _num(extra[6])
+            subsystem = _text(extra[8])
             gpus.append({
                 "index": int(parts[0]),
                 "name": parts[1],
@@ -366,6 +376,12 @@ def _build_gpus(gpu_part):
                 "pcie_width": int(pcie_width) if pcie_width is not None else None,
                 "pcie_rx_mbs": None,
                 "pcie_tx_mbs": None,
+                "pci_bus_id": _text(extra[7]),
+                "board_subsystem": subsystem,
+                "board": boards.board_label(subsystem),
+                "uuid": _text(extra[9]),
+                "vbios": _text(extra[10]),
+                "driver": _text(extra[11]),
                 "processes": [],
             })
     return gpus

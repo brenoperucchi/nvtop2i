@@ -512,3 +512,14 @@ def test_temperature_axis_is_fixed_by_default_and_a_switches_it(monkeypatch):
     assert st.temp_scale == "auto"
     tui._handle_key(ord("a"), st, tui.Screen([], 0, [], False))
     assert st.temp_scale == "fixed"
+
+
+def test_board_label_is_shown_next_to_the_gpu_name_and_absent_when_unknown():
+    res = [{"alias": "h", "status": "ok", "is_local": False, "gpus": [
+        gpu(0, "NVIDIA GeForce RTX 5090", 100, 3000, 32607, 45, board="ASUS ROG Astral OC"),
+        gpu(1, "NVIDIA GeForce RTX 3080 Ti", 10, 3000, 12288, 45)]}]
+    _, text = render(res, 140, 60)
+    line0 = next(l for l in text if "Device 0" in l)
+    line1 = next(l for l in text if "Device 1" in l)
+    assert "[NVIDIA GeForce RTX 5090] ASUS ROG Astral OC" in line0
+    assert "ASUS" not in line1
