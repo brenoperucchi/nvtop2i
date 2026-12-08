@@ -17,6 +17,7 @@ VENDORS = {
 # (vendor id, device id) -> model name, without the vendor.
 MODELS = {
     (0x1043, 0x89E3): "ROG Astral OC",   # RTX 5090, per public VBIOS and monitoring-tool listings
+    (0x1043, 0x89EE): "TUF Gaming OC",   # RTX 5090, named by the owner; no public source found
 }
 
 
@@ -30,7 +31,7 @@ def split_subsystem(value):
 
 
 def board_label(value):
-    """"ASUS ROG Astral OC", "ASUS 89ee" for an unlisted model, or None."""
+    """"ASUS ROG Astral OC", "ASUS 89ef" for an unlisted model, or None."""
     ids = split_subsystem(value)
     if ids is None or ids == (0, 0):
         return None

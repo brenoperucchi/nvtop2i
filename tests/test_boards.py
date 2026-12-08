@@ -6,7 +6,8 @@ def test_known_board_gets_vendor_and_model():
 
 
 def test_unknown_model_of_a_known_vendor_shows_the_subsystem_id():
-    assert boards.board_label("0x89EE1043") == "ASUS 89ee"
+    assert boards.board_label("0x89EE1043") == "ASUS TUF Gaming OC"
+    assert boards.board_label("0x89EF1043") == "ASUS 89ef"   # listed as TUF non-OC elsewhere, not in the table
     assert boards.board_label("0x40811458") == "Gigabyte 4081"
 
 
