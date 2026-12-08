@@ -17,6 +17,7 @@ VENDORS = {
 # (vendor id, device id) -> model name, without the vendor.
 MODELS = {
     (0x1043, 0x89E3): "ROG Astral OC",   # RTX 5090, per public VBIOS and monitoring-tool listings
+    (0x1458, 0x4081): "AORUS RTX 3080 Ti MASTER",   # GV-N308TAORUS M-12GD, per TechPowerUp BIOS page
     (0x1043, 0x89EE): "TUF Gaming OC",   # RTX 5090, named by the owner; no public source found
 }
 
