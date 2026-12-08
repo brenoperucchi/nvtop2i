@@ -10,6 +10,7 @@ def test_unknown_model_of_a_known_vendor_shows_the_subsystem_id():
     assert boards.board_label("0x89EF1043") == "ASUS 89ef"   # listed as TUF non-OC elsewhere, not in the table
     assert boards.board_label("0x40811458") == "Gigabyte AORUS RTX 3080 Ti MASTER"
     assert boards.board_label("0x40821458") == "Gigabyte 4082"
+    assert boards.board_label("0x881D1043") == "ASUS Dual RTX 3060 V2 OC"
 
 
 def test_unknown_vendor_and_missing_values_give_no_label():
