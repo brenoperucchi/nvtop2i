@@ -90,7 +90,8 @@ _AMD_QUERY = (
     r"""$(cat $h/fan1_max)|$(cat $h/pwm1)|$(cat $h/pwm1_max)|"""
     r"""$(cat $h/power1_average || cat $h/power1_input)|$(cat $h/power1_cap)|"""
     r"""$(cat $h/freq1_input)|$(dpm pp_dpm_sclk)|$(dpm pp_dpm_mclk)|"""
-    r"""$(cat $d/current_link_speed)|$(cat $d/current_link_width)"; """
+    r"""$(cat $d/current_link_speed)|$(cat $d/current_link_width)|"""
+    r"""$(cat $d/subsystem_device 2>/dev/null)|$(cat $d/subsystem_vendor 2>/dev/null)"; """
     r"""done; echo '---ENDAMD---'; } 2>/dev/null </dev/null; """
 )
 
@@ -225,7 +226,7 @@ def _build_amd_gpus(text, first_index=0):
     for line in (text or "").split("\n"):
         p = [x.strip() for x in line.split("|")]
         if len(p) >= 17:
-            rows.append(p)
+            rows.append(p + [""] * (19 - len(p)))
     gpus = []
     for i, p in enumerate(sorted(rows, key=lambda r: r[0])):
         used = (_num(p[3]) or 0.0) / 1048576
@@ -260,9 +261,20 @@ def _build_amd_gpus(text, first_index=0):
             "pcie_width": int(width) if width is not None else None,
             "pcie_rx_mbs": None,
             "pcie_tx_mbs": None,
+            "pci_bus_id": p[0],
+            "board_subsystem": _subsystem(p[17], p[18]),
+            "board": boards.board_label(_subsystem(p[17], p[18])),
             "processes": [],
         })
     return gpus
+
+
+def _subsystem(device, vendor):
+    """"0x89e3" and "0x1043" from sysfs, as nvidia-smi writes them: "0x89E31043"."""
+    device, vendor = (device or "").strip(), (vendor or "").strip()
+    if not device.startswith("0x") or not vendor.startswith("0x"):
+        return None
+    return "0x" + device[2:].upper() + vendor[2:].upper()
 
 
 def _split_sys(output):

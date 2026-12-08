@@ -256,3 +256,16 @@ def test_old_and_na_board_columns_leave_the_fields_empty():
 def test_the_query_asks_for_the_board_columns():
     for field in ("pci.bus_id", "pci.sub_device_id", "uuid", "vbios_version", "driver_version"):
         assert field in probe._GPU_FIELDS
+
+
+def test_amd_board_maker_is_read_from_the_sysfs_subsystem_ids():
+    # subsystem device 0x89e3 from vendor 0x1043 (ASUS): sysfs prints device then vendor
+    block = AMD_BLOCK.replace("8.0 GT/s PCIe|4\n", "8.0 GT/s PCIe|4|0x89e3|0x1043\n")
+    g = probe._build_amd_gpus(block.split("---AMD---")[1].split("---ENDAMD---")[0], 0)[0]
+    assert g["board_subsystem"] == "0x89E31043" and g["board"] == "ASUS ROG Astral OC"
+    assert g["pci_bus_id"] == "0000:04:00.0"
+
+
+def test_amd_board_is_none_when_sysfs_has_no_subsystem_ids():
+    g = probe._build_amd_gpus(AMD_BLOCK.split("---AMD---")[1].split("---ENDAMD---")[0], 0)[0]
+    assert g["board"] is None and g["board_subsystem"] is None
