@@ -17,7 +17,7 @@ VENDORS = {
 # (vendor id, device id) -> model name, without the vendor.
 MODELS = {
     (0x1043, 0x89E3): "ROG Astral OC",   # RTX 5090, per public VBIOS and monitoring-tool listings
-    (0x1043, 0x88B0): "RTX 3060 Ti OC 8GB",   # RTX 3060 Ti, per a TechPowerUp VGA BIOS listing (search summary)
+    (0x1043, 0x88B0): "Dual RTX 3060 Ti O8GD6X",   # RTX 3060 Ti; PPID DUAL-RTX3060TI-O8GD6X-WHITE on TechPowerUp 266993 (unverified upload)
     (0x1043, 0x8903): "Dual RTX 4060 OC",   # RTX 4060, per a TechPowerUp VGA BIOS listing (search summary)
     (0x1043, 0x881D): "Dual RTX 3060 V2 OC",   # RTX 3060, per TechPowerUp VGA BIOS listings (search summary)
     (0x1458, 0x4081): "AORUS RTX 3080 Ti MASTER",   # GV-N308TAORUS M-12GD, per TechPowerUp BIOS page

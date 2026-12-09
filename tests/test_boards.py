@@ -12,7 +12,7 @@ def test_unknown_model_of_a_known_vendor_shows_the_subsystem_id():
     assert boards.board_label("0x40821458") == "Gigabyte 4082"
     assert boards.board_label("0x881D1043") == "ASUS Dual RTX 3060 V2 OC"
     assert boards.board_label("0x89031043") == "ASUS Dual RTX 4060 OC"
-    assert boards.board_label("0x88B01043") == "ASUS RTX 3060 Ti OC 8GB"
+    assert boards.board_label("0x88B01043") == "ASUS Dual RTX 3060 Ti O8GD6X"
 
 
 def test_unknown_vendor_and_missing_values_give_no_label():
